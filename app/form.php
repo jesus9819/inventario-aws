@@ -55,7 +55,7 @@ try {
     }
 }
 
-encabezado($id ? 'Editar producto' : 'Nuevo producto');
+encabezado($id ? 'Editar producto' : 'Registrar producto', $id ? 'productos' : 'nuevo');
 
 function campo(string $nombre, string $etiqueta, array $p, array $errores, string $extra = ''): void
 {
@@ -66,13 +66,18 @@ function campo(string $nombre, string $etiqueta, array $p, array $errores, strin
     }
 }
 ?>
-<h2><?= $id ? 'Editar producto #' . (int) $id : 'Nuevo producto' ?></h2>
+<div class="titulo-fila">
+  <div>
+    <h1><?= $id ? 'Editar producto #' . (int) $id : 'Registrar producto' ?></h1>
+    <p class="subtitulo">Todos los campos son obligatorios.</p>
+  </div>
+</div>
 
 <?php if ($errores): ?>
   <div class="alerta error"><?= h($errores['general'] ?? 'Revise los campos marcados.') ?></div>
 <?php endif; ?>
 
-<form method="post" action="form.php" class="formulario">
+<form method="post" action="form.php" class="formulario tarjeta">
   <?php if ($id): ?><input type="hidden" name="id" value="<?= (int) $id ?>"><?php endif; ?>
   <?php campo('codigo', 'Código', $p, $errores, 'required maxlength="20" pattern="[A-Za-z0-9-]+"'); ?>
   <?php campo('nombre', 'Nombre', $p, $errores, 'required minlength="2" maxlength="100"'); ?>
@@ -81,7 +86,7 @@ function campo(string $nombre, string $etiqueta, array $p, array $errores, strin
   <?php campo('cantidad', 'Cantidad', $p, $errores, 'required type="number" min="0" step="1"'); ?>
   <div class="botones">
     <button type="submit" class="boton">Guardar</button>
-    <a href="index.php">Cancelar</a>
+    <a class="boton-sec" href="index.php">Cancelar</a>
   </div>
 </form>
 <?php pie();
