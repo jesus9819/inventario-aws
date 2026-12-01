@@ -7,6 +7,13 @@ Application Load Balancer, usando una base MySQL compartida en una cuarta instan
 Cada página muestra qué servidor PHP atendió la solicitud (nombre, hostname, IP
 privada, ID de instancia y zona).
 
+## Funcionalidades
+- CRUD de productos: ver, registrar, editar y eliminar (con confirmación).
+- Código `P-001`, `P-002`… generado a partir del ID de MySQL (no se repite entre servidores).
+- Categoría con lista desplegable de las existentes o valor nuevo escrito a mano.
+- Buscador por código, nombre o categoría y aviso de stock bajo (< 10 unidades).
+- Cada página muestra el servidor que atendió la solicitud y quién creó/modificó cada producto.
+
 ## Arquitectura
 - `mysql-server` (us-east-2a, grupo `mysql-sg`): MySQL 8, base `inventario_db`.
 - `php-server-1/2/3` (us-east-2a/2b/2c, grupo `php-sg`): Apache + PHP + esta app.
@@ -37,8 +44,8 @@ privada, ID de instancia y zona).
 - `scripts/` user data de instalación automática.
 
 ## Actualizar la versión en los 3 servidores
-Crear un tag nuevo (p. ej. `v1.1`) y en cada servidor PHP ejecutar:
-`sudo rm -rf /opt/inventario && sudo git clone --branch v1.1 --depth 1 https://github.com/jesus9819/inventario-aws.git /opt/inventario && sudo cp -r /opt/inventario/app/* /var/www/html/ && sudo chown -R www-data:www-data /var/www/html`
+Crear un tag nuevo (p. ej. `v1.2`) y en cada servidor PHP ejecutar:
+`sudo rm -rf /opt/inventario && sudo git clone --branch v1.2 --depth 1 https://github.com/jesus9819/inventario-aws.git /opt/inventario && sudo cp -r /opt/inventario/app/* /var/www/html/ && sudo chown -R www-data:www-data /var/www/html`
 
 ## Seguridad
 - Consultas con PDO y prepared statements (sin inyección SQL).

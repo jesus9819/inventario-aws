@@ -205,6 +205,34 @@ function campo(string $nombre, string $etiqueta, array $valores, array $errores,
     }
 }
 
+// Valor informativo que no se puede editar (por ejemplo, el código generado)
+function campo_solo_lectura(string $etiqueta, string $valor): void
+{
+    echo '<label>' . h($etiqueta) . '<input value="' . h($valor) . '" readonly class="solo-lectura" tabindex="-1"></label>';
+}
+
+// Buscador por código, nombre o categoría (GET, se puede compartir el enlace)
+function buscador(string $q): void
+{
+    echo '<form method="get" action="index.php" class="buscador">'
+       . '<input type="search" name="q" value="' . h($q) . '" placeholder="Buscar por código, nombre o categoría">'
+       . '<button type="submit" class="boton">Buscar</button>';
+    if ($q !== '') {
+        echo '<a class="boton-sec" href="index.php">Limpiar</a>';
+    }
+    echo '</form>';
+}
+
+// Cantidad con aviso visual de stock bajo
+function cantidad_stock(int $cantidad): string
+{
+    $html = (string) $cantidad;
+    if ($cantidad < STOCK_MINIMO) {
+        $html .= ' <span class="etiqueta alerta-stock">Stock bajo</span>';
+    }
+    return $html;
+}
+
 function botones_formulario(string $textoGuardar = 'Guardar', string $volver = 'index.php'): void
 {
     echo '<div class="botones"><button type="submit" class="boton">' . h($textoGuardar) . '</button>'

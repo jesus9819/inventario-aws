@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__ . '/lib.php';
 
-$campos  = ['codigo' => '', 'nombre' => '', 'categoria' => '', 'precio' => '', 'cantidad' => ''];
+$campos  = ['nombre' => '', 'categoria' => '', 'precio' => '', 'cantidad' => ''];
 $p       = $campos;
+$codigo  = '';
 $errores = [];
 $id      = null;
 
@@ -13,27 +14,45 @@ try {
             $p[$k] = trim((string) ($_POST[$k] ?? ''));
         }
         $errores = validar($p);
+        $srv = servidor()['nombre'];
+
+        if (!$errores && $id) {
+            // ----- Editar (el código no se modifica) -----
+            $st = db()->prepare('UPDATE productos SET nombre = ?, categoria = ?, precio = ?, cantidad = ?,
+                                 modificado_por = ? WHERE id = ?');
+            $st->execute([$p['nombre'], $p['categoria'], $p['precio'], $p['cantidad'], $srv, $id]);
+            $existe = db()->prepare('SELECT 1 FROM productos WHERE id = ?');
+            $existe->execute([$id]);
+            redirigir($existe->fetch() ? 'editado' : 'no_encontrado', $srv);
+        }
 
         if (!$errores) {
-            $srv = servidor()['nombre'];
-            if ($id) {
-                $existe = db()->prepare('SELECT 1 FROM productos WHERE id = ?');
-                $existe->execute([$id]);
-                if (!$existe->fetch()) {
-                    redirigir('no_encontrado');
-                }
-                $st = db()->prepare('UPDATE productos SET codigo = ?, nombre = ?, categoria = ?, precio = ?,
-                                     cantidad = ?, modificado_por = ? WHERE id = ?');
-                $st->execute([$p['codigo'], $p['nombre'], $p['categoria'], $p['precio'], $p['cantidad'], $srv, $id]);
-                redirigir('editado', $srv);
-            } else {
-                $st = db()->prepare('INSERT INTO productos (codigo, nombre, categoria, precio, cantidad, creado_por)
+            // ----- Crear: el código se genera con el ID de MySQL dentro de una transacción -----
+            $pdo = db();
+            $pdo->beginTransaction();
+            try {
+                $temporal = 'TMP-' . bin2hex(random_bytes(6));
+                $st = $pdo->prepare('INSERT INTO productos (codigo, nombre, categoria, precio, cantidad, creado_por)
                                      VALUES (?, ?, ?, ?, ?, ?)');
-                $st->execute([$p['codigo'], $p['nombre'], $p['categoria'], $p['precio'], $p['cantidad'], $srv]);
-                redirigir('creado', $srv);
+                $st->execute([$temporal, $p['nombre'], $p['categoria'], $p['precio'], $p['cantidad'], $srv]);
+                $nuevoId = (int) $pdo->lastInsertId();
+                $pdo->prepare('UPDATE productos SET codigo = ? WHERE id = ?')
+                    ->execute([codigo_producto($nuevoId), $nuevoId]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;
             }
+            redirigir('creado', $srv);
+        }
+
+        if ($id) {
+            $st = db()->prepare('SELECT codigo FROM productos WHERE id = ?');
+            $st->execute([$id]);
+            $codigo = (string) $st->fetchColumn();
         }
     } elseif (isset($_GET['id'])) {
+        // ----- Cargar el producto a editar -----
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         if (!$id) {
             redirigir('id_invalido');
@@ -45,18 +64,15 @@ try {
             redirigir('no_encontrado');
         }
         $p = array_intersect_key($fila, $campos);
+        $codigo = $fila['codigo'];
     }
-} catch (PDOException $e) {
-    if (($e->errorInfo[1] ?? 0) === 1062) {
-        $errores['codigo'] = 'Ya existe un producto con ese código.';
-    } else {
-        registrar_error($e);
-        $errores['general'] = 'Error de base de datos. Intente de nuevo.';
-    }
+} catch (Throwable $e) {
+    registrar_error($e);
+    $errores['general'] = 'Error de base de datos. Intente de nuevo.';
 }
 
 encabezado($id ? 'Editar producto' : 'Registrar producto', $id ? 'productos' : 'nuevo');
-titulo_pagina($id ? 'Editar producto #' . (int) $id : 'Registrar producto', 'Todos los campos son obligatorios.');
+titulo_pagina($id ? 'Editar producto ' . $codigo : 'Registrar producto', 'Todos los campos son obligatorios.');
 
 if ($errores) {
     alerta('error', $errores['general'] ?? 'Revise los campos marcados.');
@@ -65,12 +81,13 @@ if ($errores) {
 <form method="post" action="form.php" class="formulario tarjeta">
   <?php if ($id): ?><input type="hidden" name="id" value="<?= (int) $id ?>"><?php endif; ?>
   <?php
-  campo('codigo', 'Código', $p, $errores, ['required' => true, 'maxlength' => 20, 'pattern' => '[A-Za-z0-9-]+']);
-  campo('nombre', 'Nombre', $p, $errores, ['required' => true, 'minlength' => 2, 'maxlength' => 100]);
+  campo_solo_lectura('Código', $id ? $codigo : 'Se asigna automáticamente al guardar');
+  campo('nombre', 'Nombre', $p, $errores, ['required' => true, 'minlength' => 2, 'maxlength' => 100, 'autofocus' => true]);
   campo('categoria', 'Categoría', $p, $errores, ['required' => true, 'maxlength' => 50, 'placeholder' => 'Elija de la lista o escriba una nueva'],
         categorias(), 'Despliegue la lista para elegir una categoría existente o escriba una nueva.');
-  campo('precio', 'Precio', $p, $errores, ['required' => true, 'type' => 'number', 'min' => 0, 'step' => '0.01']);
-  campo('cantidad', 'Cantidad', $p, $errores, ['required' => true, 'type' => 'number', 'min' => 0, 'step' => 1]);
+  campo('precio', 'Precio (COP)', $p, $errores, ['required' => true, 'type' => 'number', 'min' => 0, 'step' => '0.01']);
+  campo('cantidad', 'Cantidad', $p, $errores, ['required' => true, 'type' => 'number', 'min' => 0, 'step' => 1],
+        [], 'Con menos de ' . STOCK_MINIMO . ' unidades el producto se marca como stock bajo.');
   botones_formulario();
   ?>
 </form>

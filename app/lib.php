@@ -87,9 +87,6 @@ const MENSAJES = [
 function validar(array $p): array
 {
     $e = [];
-    if (!preg_match('/^[A-Za-z0-9-]{1,20}$/', $p['codigo'])) {
-        $e['codigo'] = 'Código obligatorio: letras, números o guiones (máx. 20).';
-    }
     $len = mb_strlen($p['nombre']);
     if ($len < 2 || $len > 100) {
         $e['nombre'] = 'El nombre debe tener entre 2 y 100 caracteres.';
@@ -104,6 +101,17 @@ function validar(array $p): array
         $e['cantidad'] = 'La cantidad debe ser un entero entre 0 y 1.000.000.';
     }
     return $e;
+}
+
+// ---------- Reglas del inventario ----------
+const STOCK_MINIMO = 10; // por debajo de esta cantidad se marca "stock bajo"
+
+// Código visible del producto a partir del ID que asigna MySQL (P-001, P-002, ...).
+// Como el ID lo genera la base de datos, el código no se repite aunque
+// los tres servidores registren productos al mismo tiempo.
+function codigo_producto(int $id): string
+{
+    return sprintf('P-%03d', $id);
 }
 
 // ---------- Consultas reutilizables ----------
