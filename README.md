@@ -29,10 +29,16 @@ privada, ID de instancia y zona).
 6. Abrir `http://<DNS del ALB>/`.
 
 ## Estructura
-- `app/` código PHP. `config.php` lee las credenciales de variables de entorno
+- `app/` código PHP. `componentes.php` reúne los componentes visuales reutilizables
+  (cabecera, menú, identidad del servidor, alertas, tarjetas, campos de formulario);
+  `lib.php` la conexión, validación y utilidades; `config.php` lee las credenciales de variables de entorno
   de Apache (`/etc/apache2/conf-available/inventario-env.conf`, fuera del repositorio).
 - `sql/` script de base de datos.
 - `scripts/` user data de instalación automática.
+
+## Actualizar la versión en los 3 servidores
+Crear un tag nuevo (p. ej. `v1.1`) y en cada servidor PHP ejecutar:
+`sudo rm -rf /opt/inventario && sudo git clone --branch v1.1 --depth 1 https://github.com/jesus9819/inventario-aws.git /opt/inventario && sudo cp -r /opt/inventario/app/* /var/www/html/ && sudo chown -R www-data:www-data /var/www/html`
 
 ## Seguridad
 - Consultas con PDO y prepared statements (sin inyección SQL).

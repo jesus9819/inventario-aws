@@ -56,37 +56,22 @@ try {
 }
 
 encabezado($id ? 'Editar producto' : 'Registrar producto', $id ? 'productos' : 'nuevo');
+titulo_pagina($id ? 'Editar producto #' . (int) $id : 'Registrar producto', 'Todos los campos son obligatorios.');
 
-function campo(string $nombre, string $etiqueta, array $p, array $errores, string $extra = ''): void
-{
-    $clase = isset($errores[$nombre]) ? ' class="invalido"' : '';
-    echo '<label>' . h($etiqueta) . '<input name="' . $nombre . '" value="' . h($p[$nombre]) . '"' . $clase . ' ' . $extra . '></label>';
-    if (isset($errores[$nombre])) {
-        echo '<span class="error-campo">' . h($errores[$nombre]) . '</span>';
-    }
+if ($errores) {
+    alerta('error', $errores['general'] ?? 'Revise los campos marcados.');
 }
 ?>
-<div class="titulo-fila">
-  <div>
-    <h1><?= $id ? 'Editar producto #' . (int) $id : 'Registrar producto' ?></h1>
-    <p class="subtitulo">Todos los campos son obligatorios.</p>
-  </div>
-</div>
-
-<?php if ($errores): ?>
-  <div class="alerta error"><?= h($errores['general'] ?? 'Revise los campos marcados.') ?></div>
-<?php endif; ?>
-
 <form method="post" action="form.php" class="formulario tarjeta">
   <?php if ($id): ?><input type="hidden" name="id" value="<?= (int) $id ?>"><?php endif; ?>
-  <?php campo('codigo', 'Código', $p, $errores, 'required maxlength="20" pattern="[A-Za-z0-9-]+"'); ?>
-  <?php campo('nombre', 'Nombre', $p, $errores, 'required minlength="2" maxlength="100"'); ?>
-  <?php campo('categoria', 'Categoría', $p, $errores, 'required maxlength="50"'); ?>
-  <?php campo('precio', 'Precio', $p, $errores, 'required type="number" min="0" step="0.01"'); ?>
-  <?php campo('cantidad', 'Cantidad', $p, $errores, 'required type="number" min="0" step="1"'); ?>
-  <div class="botones">
-    <button type="submit" class="boton">Guardar</button>
-    <a class="boton-sec" href="index.php">Cancelar</a>
-  </div>
+  <?php
+  campo('codigo', 'Código', $p, $errores, ['required' => true, 'maxlength' => 20, 'pattern' => '[A-Za-z0-9-]+']);
+  campo('nombre', 'Nombre', $p, $errores, ['required' => true, 'minlength' => 2, 'maxlength' => 100]);
+  campo('categoria', 'Categoría', $p, $errores, ['required' => true, 'maxlength' => 50, 'placeholder' => 'Elija de la lista o escriba una nueva'],
+        categorias(), 'Despliegue la lista para elegir una categoría existente o escriba una nueva.');
+  campo('precio', 'Precio', $p, $errores, ['required' => true, 'type' => 'number', 'min' => 0, 'step' => '0.01']);
+  campo('cantidad', 'Cantidad', $p, $errores, ['required' => true, 'type' => 'number', 'min' => 0, 'step' => 1]);
+  botones_formulario();
+  ?>
 </form>
 <?php pie();

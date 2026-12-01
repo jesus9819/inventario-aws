@@ -87,6 +87,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .formulario input { padding: 9px 11px; border: 1px solid #c3ccd8; border-radius: 4px; font: inherit; font-weight: 400; color: var(--texto); }
 .formulario input:focus { outline: 2px solid var(--amarillo); outline-offset: 0; border-color: var(--amarillo); }
 .formulario input.invalido { border-color: var(--error); }
+.ayuda { color: var(--gris); font-size: 13px; margin-top: -8px; }
 .error-campo { color: var(--error); font-size: 13px; margin-top: -8px; }
 .botones { display: flex; gap: 18px; align-items: center; margin-top: 6px; }
 

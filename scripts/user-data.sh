@@ -7,7 +7,7 @@ set -euo pipefail
 exec > /var/log/user-data.log 2>&1
 
 REPO_URL="https://github.com/jesus9819/inventario-aws.git"
-VERSION="v1.0"
+VERSION="v1.1"
 DB_HOST="172.31.15.170"        # IP privada de mysql-server
 DB_PASS="CAMBIA_ESTA_CLAVE"
 

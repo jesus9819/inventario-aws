@@ -106,70 +106,17 @@ function validar(array $p): array
     return $e;
 }
 
-// ---------- Plantilla ----------
-function encabezado(string $titulo, string $activo = 'productos'): void
+// ---------- Consultas reutilizables ----------
+// Categorías ya registradas, para sugerirlas en el formulario
+function categorias(): array
 {
-    header('Cache-Control: no-store'); // evita que el navegador muestre una página de otro servidor
-    $s = servidor();
-    ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= h($titulo) ?> · Inventario · Uniautónoma del Caribe</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="cabecera">
-  <div class="contenedor cabecera-fila">
-    <a class="marca" href="index.php">
-      <img src="logo.png" alt="Universidad Autónoma del Caribe" onerror="this.remove()">
-      <span class="marca-texto">
-        <span class="marca-sistema">Sistema de Inventario</span>
-        <span class="marca-unidad">Facultad de Ingeniería · Ciencias de la Computación</span>
-      </span>
-    </a>
-    <div class="nodo" title="Servidor que atendió esta solicitud">
-      <span class="nodo-punto"></span>
-      <span class="nodo-etq">Atendido por</span>
-      <strong><?= h($s['nombre']) ?></strong>
-    </div>
-  </div>
-  <nav class="menu">
-    <div class="contenedor">
-      <a href="index.php" class="<?= $activo === 'productos' ? 'activo' : '' ?>">Productos</a>
-      <a href="form.php" class="<?= $activo === 'nuevo' ? 'activo' : '' ?>">Registrar producto</a>
-    </div>
-  </nav>
-</header>
-<div class="franja-servidor">
-  <div class="contenedor">
-    <span><b>Servidor</b> <?= h($s['nombre']) ?></span>
-    <span><b>Hostname</b> <?= h($s['hostname']) ?></span>
-    <span><b>IP privada</b> <?= h($s['ip']) ?></span>
-    <span><b>Instancia</b> <?= h($s['instancia']) ?></span>
-    <span><b>Zona</b> <?= h($s['zona']) ?></span>
-  </div>
-</div>
-<main class="contenedor contenido">
-<?php
+    try {
+        return db()->query('SELECT DISTINCT categoria FROM productos ORDER BY categoria')->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable $e) {
+        registrar_error($e);
+        return [];
+    }
 }
 
-function pie(): void
-{
-    ?>
-</main>
-<footer class="pie">
-  <div class="contenedor pie-fila">
-    <span>Universidad Autónoma del Caribe · Barranquilla</span>
-    <span>Proyecto Final AWS · EC2, MySQL y Application Load Balancer</span>
-    <span><?= date('d/m/Y H:i') ?></span>
-  </div>
-</footer>
-</body>
-</html>
-<?php
-}
+// Componentes visuales compartidos por todas las vistas
+require_once __DIR__ . '/componentes.php';
