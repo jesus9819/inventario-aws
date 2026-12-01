@@ -1,19 +1,22 @@
 #!/bin/bash
-# EC2 user data - Ubuntu (24.04 / 26.04): instala Apache + PHP y despliega la app de inventario
+# EC2 user data (Ubuntu) - instala Apache + PHP y despliega la app de inventario.
+# Se pega en "Detalles avanzados > Datos de usuario" al lanzar php-server-1, 2 y 3.
+# Antes de usarlo, reemplazar CAMBIA_ESTA_CLAVE por la clave real del usuario
+# inventario_app (la clave real NUNCA se sube al repositorio).
 set -euo pipefail
 exec > /var/log/user-data.log 2>&1
 
-# ====== EDITAR ANTES DE LANZAR ======
-REPO_URL="https://github.com/TU_USUARIO/inventario-aws.git"
+REPO_URL="https://github.com/jesus9819/inventario-aws.git"
 VERSION="v1.0"
 DB_HOST="172.31.15.170"        # IP privada de mysql-server
-DB_PASS="CAMBIA_ESTA_CLAVE"    # misma clave del Paso 3 (sin comillas ni $)
-# ====================================
+DB_PASS="CAMBIA_ESTA_CLAVE"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y apache2 php libapache2-mod-php php-mysql php-mbstring git mysql-client
+apt-get install -y apache2 php libapache2-mod-php php-mysql php-mbstring git
+apt-get install -y mysql-client || true
 
+# Iniciar Apache y habilitarlo al arranque
 systemctl enable --now apache2
 
 # Despliegue del código (misma versión en los 3 servidores)
